@@ -1,0 +1,48 @@
+{
+  "decisions": [
+    {
+      "id": "device-target",
+      "title": "Primary device target and interaction model?",
+      "options": [
+        "Desktop-first with touch fallback",
+        "Mobile-first (touch primary, hover as progressive enhancement)"
+      ],
+      "recommended": "Mobile-first (touch primary, hover as progressive enhancement)",
+      "answer": "Mobile-first (touch primary, hover as progressive enhancement)"
+    },
+    {
+      "id": "atmosphere-tech",
+      "title": "How should the atmosphere (fog, moon glow, crows) be rendered?",
+      "options": [
+        "Canvas 2D (no heavy dependency, best mobile perf)",
+        "PixiJS / WebGL (richer particles, larger dependency and learning curve)"
+      ],
+      "recommended": "Canvas 2D (no heavy dependency, best mobile perf)",
+      "answer": "Canvas 2D (no heavy dependency, best mobile perf)"
+    },
+    {
+      "id": "bury-inputs",
+      "title": "What should 'Bury your own trade' ask the user for?",
+      "options": [
+        "Coin ticker + hold-period date range only (shows % return)",
+        "Coin ticker + date range + amount invested (shows % and dollar P&L)"
+      ],
+      "recommended": "Coin ticker + hold-period date range only (shows % return)",
+      "answer": "Coin ticker + hold-period date range only (shows % return)"
+    },
+    {
+      "id": "coingecko-fallback",
+      "title": "When CoinGecko is unreachable in 'Bury your own trade', what is the graceful fallback?",
+      "options": [
+        "Fall back to the baked cemetery roster (pick a dead coin + custom epitaph, no live data)",
+        "Show a themed 'morgue closed' message and disable burying until CoinGecko returns"
+      ],
+      "recommended": "Fall back to the baked cemetery roster (pick a dead coin + custom epitaph, no live data)",
+      "answer": "Fall back to the baked cemetery roster (pick a dead coin + custom epitaph, no live data)"
+    }
+  ],
+  "blocking": "Execution complete (14/14 tasks). Manual visual checklist (tasks 13.5/14.2 via npm run dev) remains for the user.",
+  "context": {
+    "template": "greenfield feature spec; Vite + React 19 + TypeScript scaffold (no existing module to model on); decisions resolved: bury-inputs=% return only, coingecko-fallback=baked roster, device-target=mobile-first, atmosphere-tech=Canvas 2D"
+  }
+}

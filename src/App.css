@@ -1,0 +1,654 @@
+.app {
+  position: relative;
+  z-index: 2;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.app__title {
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  letter-spacing: 0.5px;
+  text-shadow: 0 0 24px var(--moon-glow);
+}
+
+.app__tagline {
+  color: var(--label-dim);
+  font-size: clamp(0.95rem, 4vw, 1.1rem);
+}
+
+/* ---- Tombstone ---- */
+
+.tombstone-btn {
+  display: block;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  width: clamp(150px, 70vw, 200px);
+}
+
+.tombstone-btn:focus-visible {
+  outline: 2px solid var(--moon);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+.tombstone {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.tombstone__face {
+  transition: filter 0.3s ease;
+}
+
+.tombstone-btn:hover .tombstone__face {
+  filter: drop-shadow(0 0 12px var(--moon-glow));
+}
+
+/* ---- Candle flames ---- */
+
+@keyframes flame-flicker {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); opacity: 1; }
+  25% { transform: scale(0.92, 1.08) rotate(-3deg); opacity: 0.9; }
+  50% { transform: scale(1.06, 0.94) rotate(2deg); opacity: 1; }
+  75% { transform: scale(0.95, 1.05) rotate(-1deg); opacity: 0.92; }
+}
+
+.flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flame-flicker 1.5s ease-in-out infinite;
+}
+
+/* ---- Ghost ---- */
+
+.ghost {
+  pointer-events: none;
+}
+
+@keyframes ghost-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.ghost-float {
+  animation: ghost-float 4s ease-in-out infinite;
+}
+
+/* ---- Atmosphere canvas ---- */
+
+.atmosphere {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ---- Cemetery ground: moonlit grass, a winding path, a distant fence ---- */
+
+.cemetery__ground {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Moonlit grass: blue-green in the dark, with lighter moonbeam patches */
+.cemetery__ground-grass {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(55% 25% at 50% 100%, rgba(140, 160, 200, 0.14), transparent 70%),
+    radial-gradient(40% 18% at 22% 95%, rgba(80, 100, 150, 0.1), transparent 65%),
+    radial-gradient(40% 18% at 78% 92%, rgba(80, 100, 150, 0.1), transparent 65%),
+    radial-gradient(70% 50% at 50% 100%, rgba(10, 16, 36, 0.9), transparent 80%),
+    linear-gradient(180deg, transparent 55%, rgba(8, 14, 26, 0.95) 100%);
+}
+
+/* Moonbeam: a column of warm amber moonlight from the moon to the ground */
+.cemetery__ground-moonbeam {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    18% 70% at 72% 50%,
+    rgba(255, 220, 140, 0.05),
+    transparent 75%
+  );
+}
+
+/* Winding dirt path down the center, blueish grey in moonlight */
+.cemetery__ground-path {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(26% 5% at 50% 102%, rgba(90, 100, 130, 0.35), transparent 75%),
+    radial-gradient(22% 4% at 48% 86%, rgba(80, 90, 120, 0.28), transparent 75%),
+    radial-gradient(24% 4% at 52% 70%, rgba(72, 82, 110, 0.22), transparent 75%),
+    radial-gradient(20% 3% at 50% 55%, rgba(66, 76, 100, 0.18), transparent 75%);
+}
+
+/* Cemetery silhouette photo: old tree, cross and gravestones along the bottom */
+.cemetery__ground-silhouette {
+  position: absolute;
+  inset: 0;
+  background: url('/cemetery-silhouette.png') center bottom / cover no-repeat;
+  opacity: 0.92;
+}
+
+/* Iron fence: vertical bars with pointed tops, sitting at mid-ground */
+.cemetery__ground-fence {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 42%;
+  height: 90px;
+  /* spear-top iron fence using repeating gradient bars */
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent       0px,
+      transparent       16px,
+      rgba(14, 18, 36, 0.85) 16px,
+      rgba(14, 18, 36, 0.85) 20px,
+      transparent       20px,
+      transparent       26px,
+      rgba(14, 18, 36, 0.85) 26px,
+      rgba(14, 18, 36, 0.85) 28px,
+      transparent       28px,
+      transparent       48px
+    );
+  /* spear tips: tiny triangles at top via border trick in a pseudo — use clip instead */
+  -webkit-mask-image:
+    linear-gradient(180deg, transparent 0%, black 20%, black 70%, transparent 100%);
+  mask-image:
+    linear-gradient(180deg, transparent 0%, black 20%, black 70%, transparent 100%);
+  opacity: 0.75;
+}
+
+/* ---- Cemetery scene ---- */
+
+.cemetery {
+  position: relative;
+  z-index: 2;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.cemetery__header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, rgba(4, 5, 10, 0.92), rgba(4, 5, 10, 0));
+}
+
+.cemetery__title {
+  font-size: clamp(1.1rem, 5vw, 1.6rem);
+  letter-spacing: 0.4px;
+}
+
+.bury-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--label-strong);
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.bury-btn:hover {
+  background: rgba(179, 64, 58, 0.3);
+}
+
+.cemetery__field {
+  position: relative;
+  width: 100%;
+  min-height: 3600px;
+  flex: 1 1 auto;
+  overflow: visible;
+}
+
+/* Each plot: absolute within the field */
+.cemetery__plot {
+  position: absolute;
+  /* left is set inline as a % */
+  transform-origin: bottom center;
+  filter: drop-shadow(0 18px 12px rgba(0, 0, 0, 0.5));
+}
+
+/* Back plane (z=0): dimmer, appears further away */
+.cemetery__plot--z0 {
+  opacity: 0.6;
+}
+
+/* Mid plane (z=1) */
+.cemetery__plot--z1 {
+  opacity: 0.8;
+}
+
+/* Front plane (z=2): full */
+.cemetery__plot--z2 {
+  opacity: 1;
+}
+
+.cemetery__foot {
+  text-align: center;
+  padding: 24px;
+  color: var(--label-dim);
+  font-family: var(--serif);
+  font-style: italic;
+}
+
+/* ---- Crypt overlay ---- */
+
+.crypt {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: auto;
+  background: rgba(2, 3, 8, 0.8);
+  backdrop-filter: blur(4px);
+}
+
+.crypt__card {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  padding: 28px 22px 22px;
+  border: 1px solid var(--stone-edge);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--night-2), var(--night-1));
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.crypt__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--stone-edge);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--label);
+  font-size: 1.1rem;
+}
+
+.crypt__close:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.crypt__name {
+  font-size: 1.4rem;
+}
+
+.crypt__symbol {
+  color: var(--label-dim);
+  font-weight: 400;
+  font-size: 1rem;
+}
+
+.crypt__dates {
+  margin: 2px 0 8px;
+  color: var(--label-dim);
+}
+
+.crypt__cause {
+  margin-bottom: 14px;
+  color: var(--label);
+  font-style: italic;
+}
+
+.crypt__chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.crypt__axis {
+  font-family: var(--mono);
+  font-size: 10px;
+  fill: var(--label-dim);
+}
+
+.crypt__notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crypt__notes li {
+  font-size: 0.9rem;
+  color: var(--label);
+}
+
+.crypt__note-date {
+  font-family: var(--mono);
+  color: var(--accent);
+}
+
+.crypt__sources {
+  margin-top: 14px;
+}
+
+.crypt__sources-title {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--label-dim);
+}
+
+.crypt__sources ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crypt__sources a {
+  font-size: 0.8rem;
+  color: var(--moon);
+  word-break: break-all;
+}
+
+/* ---- Bury view ---- */
+
+.bury {
+  position: relative;
+  z-index: 2;
+  min-height: 100svh;
+}
+
+.bury__header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, rgba(4, 5, 10, 0.92), rgba(4, 5, 10, 0));
+}
+
+.bury__title {
+  font-size: clamp(1.1rem, 5vw, 1.6rem);
+}
+
+.bury__main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.bury__placeholder {
+  text-align: center;
+  color: var(--label-dim);
+}
+
+/* ---- Bury form / result ---- */
+
+.bury__main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.bury__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.bury__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--serif);
+  color: var(--label-dim);
+}
+
+.bury__field span {
+  font-size: 0.85rem;
+}
+
+.bury__field input,
+.bury__field select {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--stone-edge);
+  background: var(--night-1);
+  color: var(--label-strong);
+  font-family: var(--mono);
+  font-size: 0.95rem;
+}
+
+.bury__field input:focus,
+.bury__field select:focus {
+  outline: 2px solid var(--moon);
+  outline-offset: 1px;
+}
+
+.bury__dates {
+  display: flex;
+  gap: 12px;
+}
+
+.bury__dates .bury__field {
+  flex: 1 1 0;
+}
+
+.bury__error {
+  margin: -6px 0 0;
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+.bury__submit {
+  min-height: 48px;
+  margin-top: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--label-strong);
+  font-family: var(--serif);
+  font-size: 1rem;
+}
+
+.bury__submit:hover:not(:disabled) {
+  background: rgba(179, 64, 58, 0.3);
+}
+
+.bury__submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.bury__result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 28px;
+  text-align: center;
+}
+
+.bury__return {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 1.1rem;
+}
+
+.bury__fallback-note {
+  color: var(--label-dim);
+  font-style: italic;
+  max-width: 420px;
+}
+
+.bury__picker {
+  width: 100%;
+  max-width: 360px;
+}
+
+.bury__epitaph {
+  width: 100%;
+  max-width: 360px;
+  text-align: left;
+}
+
+.bury__result .tombstone-btn {
+  width: clamp(150px, 70vw, 200px);
+}
+
+/* offscreen export source (kept at full size for accurate rasterization) */
+
+.bury__export {
+  position: fixed;
+  top: 0;
+  left: -9999px;
+  width: 1080px;
+  height: 1350px;
+  pointer-events: none;
+}
+
+.bury__export svg {
+  display: block;
+  width: 1080px;
+  height: 1350px;
+}
+
+/* ---- Offering buttons (crypt) ---- */
+
+.crypt__offerings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.offer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--stone-edge);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--label-strong);
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.offer-btn--candle:hover {
+  border-color: #ffb347;
+  background: rgba(255, 179, 71, 0.14);
+  box-shadow: 0 0 16px rgba(255, 179, 71, 0.3);
+}
+
+.offer-btn--flower:hover {
+  border-color: #e58fb4;
+  background: rgba(229, 143, 180, 0.14);
+  box-shadow: 0 0 16px rgba(229, 143, 180, 0.3);
+}
+
+.offer-btn__count {
+  min-width: 1.6em;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(5, 5, 16, 0.7);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* ---- Sound toggle ---- */
+
+.sound-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 900;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--stone-edge);
+  background: rgba(10, 10, 30, 0.8);
+  backdrop-filter: blur(4px);
+  font-size: 1.3rem;
+  line-height: 1;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.sound-toggle:hover {
+  background: rgba(40, 36, 82, 0.9);
+}
+
+.sound-toggle[aria-pressed='true'] {
+  border-color: var(--moon);
+}
+
+/* ---- Mobile-first responsive refinements ---- */
+
+/* Stack date inputs on narrow viewports (< 480 px) */
+@media (max-width: 479px) {
+  .bury__dates {
+    flex-direction: column;
+  }
+}
+
+/* Prevent inputs from overflowing their flex container */
+.bury__field input,
+.bury__field select {
+  min-width: 0;
+}
+
+/* Tombstone takes full column width on very narrow screens */
+@media (max-width: 360px) {
+  .tombstone-btn {
+    width: 100%;
+    max-width: 100%;
+  }
+  .bury__result .tombstone-btn {
+    width: 100%;
+    max-width: 100%;
+  }
+}

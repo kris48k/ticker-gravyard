@@ -1,0 +1,102 @@
+:root {
+  /* night sky — deep indigo/violet like an illustrated graveyard */
+  --night-0: #050510;
+  --night-1: #0a0a1e;
+  --night-2: #12122e;
+  --night-3: #1d1b3f;
+  --night-4: #2a2452;
+
+  /* moon */
+  --moon: #f5efda;
+  --moon-glow: rgba(245, 239, 218, 0.55);
+
+  /* stone */
+  --stone: #2a2f3a;
+  --stone-edge: #181c25;
+  --stone-face: #22262f;
+  --engrave-dark: #0a0c12;
+  --engrave-light: #3c4452;
+
+  /* atmosphere */
+  --fog: rgba(176, 188, 210, 0.05);
+  --ghost: rgba(198, 210, 232, 0.5);
+
+  /* text */
+  --label: #d3d9e6;
+  --label-dim: #8b93a7;
+  --label-strong: #eef2fa;
+  --accent: #b3403a;
+  --accent-soft: rgba(179, 64, 58, 0.18);
+
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua',
+    Georgia, serif;
+  --mono: ui-monospace, 'SF Mono', Consolas, monospace;
+
+  font: 16px/1.5 var(--sans);
+  color: var(--label);
+  color-scheme: dark;
+  background: var(--night-0);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100svh;
+}
+
+body {
+  background:
+    radial-gradient(90% 60% at 50% 0%, var(--night-3), transparent 70%),
+    radial-gradient(140% 90% at 50% -20%, var(--night-4), transparent 55%),
+    linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 55%, var(--night-0) 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+#root {
+  width: 100%;
+  min-height: 100svh;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+  color: var(--label-strong);
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--moon);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
