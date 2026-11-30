@@ -294,7 +294,7 @@ dependency needed because the export source is a fully self-contained SVG.
 | Atmosphere | **Canvas 2D**, no heavy dep (open decision) | best mobile perf, small bundle; fog + a few crows don't need WebGL |
 | Carved chart | SVG `clipPath` + two-pass engraved stroke | scales crisply, reads as carved, reliable across renderers |
 | Image export | standalone inline SVG → canvas → PNG, no lib | self-contained, no web-font/tainted-canvas risk, no extra dep |
-| Tombstone layout | single centered column, max ~520px on desktop | preserves the graveyard procession mood; mobile-first |
+| Tombstone layout | single wide strip you walk along sideways, max ~520px on desktop | preserves the graveyard procession mood; mobile-first |
 | Testing | Vitest for pure logic + build/lint + manual | deterministic coverage of the chart/export math where bugs hide |
 | Fonts | system serif on tombstones | serializes cleanly for export; no web-font dependency |
 

@@ -29,66 +29,6 @@ function makeStars(w: number, h: number, seed: number): Star[] {
   }))
 }
 
-// ── Dead tree silhouette (left or right side) ──────────────────────────────
-function drawTree(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  groundY: number,
-  flip: boolean,
-  h: number,
-) {
-  ctx.save()
-  if (flip) { ctx.scale(-1, 1); ctx.translate(-2 * x, 0) }
-  ctx.fillStyle = 'rgba(4,4,14,0.92)'
-  ctx.strokeStyle = 'rgba(4,4,14,0.92)'
-
-  const trunkH = h * 0.45
-  const trunkW = 14
-
-  // trunk
-  ctx.beginPath()
-  ctx.moveTo(x - trunkW / 2, groundY)
-  ctx.quadraticCurveTo(x - trunkW, groundY - trunkH * 0.5, x - 4, groundY - trunkH)
-  ctx.quadraticCurveTo(x + 4, groundY - trunkH * 0.5, x + trunkW / 2, groundY)
-  ctx.fill()
-
-  // branches — radiating gnarled arms
-  const branches = [
-    { angle: -1.2, len: h * 0.26, thick: 7 },
-    { angle: -0.5, len: h * 0.32, thick: 8 },
-    { angle:  0.3, len: h * 0.22, thick: 6 },
-    { angle: -0.9, len: h * 0.18, thick: 5, startFrac: 0.6 },
-    { angle: -1.5, len: h * 0.14, thick: 4, startFrac: 0.75 },
-    { angle:  0.5, len: h * 0.16, thick: 5, startFrac: 0.55 },
-  ]
-  for (const b of branches) {
-    const sf = b.startFrac ?? 0.5
-    const bx = x + Math.cos(b.angle - Math.PI / 2) * 4
-    const by = groundY - trunkH * sf
-    ctx.beginPath()
-    ctx.moveTo(bx, by)
-    const ex = bx + Math.cos(b.angle) * b.len
-    const ey = by + Math.sin(b.angle) * b.len
-    ctx.quadraticCurveTo(bx + Math.cos(b.angle) * b.len * 0.5, by + Math.sin(b.angle) * b.len * 0.4, ex, ey)
-    ctx.lineWidth = b.thick
-    ctx.lineCap = 'round'
-    ctx.stroke()
-    // sub-branches
-    for (let j = 0; j < 2; j++) {
-      const frac = 0.5 + j * 0.3
-      const sx2 = bx + Math.cos(b.angle) * b.len * frac
-      const sy2 = by + Math.sin(b.angle) * b.len * frac
-      const offset = (j % 2 === 0 ? 0.5 : -0.5)
-      ctx.beginPath()
-      ctx.moveTo(sx2, sy2)
-      ctx.lineTo(sx2 + Math.cos(b.angle + offset) * b.len * 0.28, sy2 + Math.sin(b.angle + offset) * b.len * 0.28)
-      ctx.lineWidth = Math.max(b.thick - 3, 1.5)
-      ctx.stroke()
-    }
-  }
-  ctx.restore()
-}
-
 // ── Crow silhouette ────────────────────────────────────────────────────────
 function drawCrow(ctx: CanvasRenderingContext2D, x: number, y: number, wingFrac: number) {
   const flapY = Math.sin(wingFrac * Math.PI * 2) * 6
@@ -257,15 +197,7 @@ export function AtmosphereCanvas({ reduced, hoveredId }: AtmosphereCanvasProps) 
       }
       ctx.restore()
 
-      // ── Dead trees silhouettes (left and right edges) ───────────────────
       const gy = groundY()
-      // (the left-hand tree comes from the cemetery silhouette image)
-      drawTree(ctx, w * 0.92, gy, true, h)
-      // second smaller trees flanking
-      ctx.save()
-      ctx.globalAlpha = 0.65
-      drawTree(ctx, w * 0.82, gy + 20, true, h * 0.72)
-      ctx.restore()
 
       // ── Ground horizon mist (heavy band at groundY) ──────────────────────
       const horizGlow = ctx.createLinearGradient(0, gy - 60, 0, gy + 80)

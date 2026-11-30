@@ -44,12 +44,20 @@ fallback when it is unreachable.
 so that the mood matches a graveyard of dead assets.
 
 - **1.1** WHEN the page loads THE SYSTEM SHALL render a night-sky scene with a moon
-  and a vertically scrolling ground plane of tombstones.
+  and a horizontally scrolling strip of tombstones on three depth rows.
 - **1.2** WHEN the visitor scrolls THE SYSTEM SHALL keep the moon, fog, and ambient
   particles visible while the scroll stays smooth (see NFR-1).
 - **1.3** IF the visitor's device reports `prefers-reduced-motion: reduce` THEN THE
   SYSTEM SHALL disable fog drift, crows, and particle motion and render a static
   lit scene.
+- **1.4** WHEN the page loads THE SYSTEM SHALL show that the cemetery scrolls sideways:
+  a tombstone cut off by the right edge, a lantern "Walk this way" hint, round
+  arrow buttons, and a progress bar. The hint fades after the first scroll.
+- **1.5** WHEN the visitor first arrives in a session THE SYSTEM SHALL slide the
+  scene sideways about 140 px and back once, and stop at the first user input.
+  IF `prefers-reduced-motion: reduce` is set THEN THE SYSTEM SHALL skip this.
+- **1.6** WHEN the visitor turns a mouse wheel THE SYSTEM SHALL scroll sideways, and
+  WHEN the visitor presses the arrow keys or swipes THE SYSTEM SHALL do the same.
 
 ### 2. Tombstone rendering with carved price chart
 

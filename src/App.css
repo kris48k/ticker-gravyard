@@ -145,64 +145,47 @@
     radial-gradient(20% 3% at 50% 55%, rgba(66, 76, 100, 0.18), transparent 75%);
 }
 
-/* Cemetery silhouette photo: old tree, cross and gravestones along the bottom */
+/* Cemetery silhouette: a tile that repeats sideways and drifts slower than
+   the stones as you walk (parallax). --scroll-x is set by CemeteryScene. */
 .cemetery__ground-silhouette {
   position: absolute;
   inset: 0;
-  background: url('/cemetery-silhouette.png') center bottom / cover no-repeat;
+  background-image: url('/cemetery-silhouette-wide.png');
+  background-repeat: repeat-x;
+  background-size: auto 62%;
+  background-position-y: bottom;
+  background-position-x: calc(var(--scroll-x, 0) * -0.3px);
   opacity: 0.92;
 }
 
-/* Iron fence: vertical bars with pointed tops, sitting at mid-ground */
-.cemetery__ground-fence {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 42%;
-  height: 90px;
-  /* spear-top iron fence using repeating gradient bars */
-  background:
-    repeating-linear-gradient(
-      90deg,
-      transparent       0px,
-      transparent       16px,
-      rgba(14, 18, 36, 0.85) 16px,
-      rgba(14, 18, 36, 0.85) 20px,
-      transparent       20px,
-      transparent       26px,
-      rgba(14, 18, 36, 0.85) 26px,
-      rgba(14, 18, 36, 0.85) 28px,
-      transparent       28px,
-      transparent       48px
-    );
-  /* spear tips: tiny triangles at top via border trick in a pseudo — use clip instead */
-  -webkit-mask-image:
-    linear-gradient(180deg, transparent 0%, black 20%, black 70%, transparent 100%);
-  mask-image:
-    linear-gradient(180deg, transparent 0%, black 20%, black 70%, transparent 100%);
-  opacity: 0.75;
-}
-
-/* ---- Cemetery scene ---- */
+/* ---- Cemetery scene: one wide strip you walk along sideways ---- */
 
 .cemetery {
   position: relative;
   z-index: 2;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+  height: 100svh;
+  overflow: hidden;
+  --scroll-x: 0;
+  --progress: 0;
 }
 
 .cemetery__header {
-  position: sticky;
+  position: absolute;
   top: 0;
-  z-index: 3;
+  left: 0;
+  right: 0;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 14px 16px;
   background: linear-gradient(180deg, rgba(4, 5, 10, 0.92), rgba(4, 5, 10, 0));
+  pointer-events: none;
+}
+
+.cemetery__header > * {
+  pointer-events: auto;
 }
 
 .cemetery__title,
@@ -236,43 +219,174 @@
   background: rgba(179, 64, 58, 0.3);
 }
 
-.cemetery__field {
-  position: relative;
-  width: 100%;
-  min-height: 3600px;
-  flex: 1 1 auto;
-  overflow: visible;
+.cemetery__scroller {
+  position: absolute;
+  inset: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 239, 218, 0.45) transparent;
 }
 
-/* Each plot: absolute within the field */
+.cemetery__scroller:focus-visible {
+  outline: 2px solid var(--moon);
+  outline-offset: -4px;
+}
+
+.cemetery__strip {
+  position: relative;
+  height: 100%;
+}
+
+/* Each plot stands on the ground: left/bottom/transform are set inline */
 .cemetery__plot {
   position: absolute;
-  /* left is set inline as a % */
   transform-origin: bottom center;
   filter: drop-shadow(0 18px 12px rgba(0, 0, 0, 0.5));
 }
 
-/* Back plane (z=0): dimmer, appears further away */
+/* Back row: far away, dimmer */
 .cemetery__plot--z0 {
   opacity: 0.6;
 }
 
-/* Mid plane (z=1) */
 .cemetery__plot--z1 {
   opacity: 0.8;
 }
 
-/* Front plane (z=2): full */
 .cemetery__plot--z2 {
   opacity: 1;
 }
 
 .cemetery__foot {
-  text-align: center;
-  padding: 24px;
+  position: absolute;
+  bottom: 28%;
+  transform: translateX(-50%);
+  white-space: nowrap;
   color: var(--label-dim);
-  font-family: var(--serif);
-  font-style: italic;
+  font-family: var(--display);
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  text-shadow: 0 0 14px rgba(245, 239, 218, 0.25);
+}
+
+/* Soft dark fades at the edges: there is more beyond them */
+.cemetery__edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: clamp(40px, 8vw, 120px);
+  pointer-events: none;
+}
+
+.cemetery__edge--left {
+  left: 0;
+  background: linear-gradient(90deg, rgba(5, 5, 16, 0.75), transparent);
+}
+
+.cemetery__edge--right {
+  right: 0;
+  background: linear-gradient(270deg, rgba(5, 5, 16, 0.75), transparent);
+}
+
+/* Round arrow buttons at the sides */
+.walk-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  transform: translateY(-50%);
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 239, 218, 0.4);
+  background: rgba(10, 10, 30, 0.75);
+  backdrop-filter: blur(4px);
+  color: var(--label-strong);
+  font-size: 1.5rem;
+  line-height: 1;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.walk-arrow:hover {
+  background: rgba(40, 36, 82, 0.9);
+  box-shadow: 0 0 16px rgba(245, 239, 218, 0.3);
+}
+
+.walk-arrow--left {
+  left: 12px;
+}
+
+.walk-arrow--right {
+  right: 12px;
+}
+
+@keyframes arrow-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 179, 71, 0.55); }
+  50% { box-shadow: 0 0 0 14px rgba(255, 179, 71, 0); }
+}
+
+.walk-arrow--pulse {
+  border-color: #ffb347;
+  animation: arrow-pulse 1.8s ease-out infinite;
+}
+
+/* Lantern sign: "Walk this way" */
+.walk-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 20px 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 179, 71, 0.45);
+  background: rgba(5, 5, 16, 0.72);
+  box-shadow: 0 0 24px rgba(255, 179, 71, 0.25);
+  color: var(--label-strong);
+  font-family: var(--display);
+  font-size: clamp(1.1rem, 3.5vw, 1.5rem);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.walk-hint--gone {
+  opacity: 0;
+  transform: translateX(-50%) translateY(12px);
+}
+
+@keyframes hint-arrow {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(8px); }
+}
+
+.walk-hint__arrow {
+  display: inline-block;
+  animation: hint-arrow 1.2s ease-in-out infinite;
+}
+
+/* Thin bar along the bottom: how far you have walked */
+.cemetery__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.cemetery__progress > span {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+  background: linear-gradient(90deg, #ffb347, #f5efda);
 }
 
 /* ---- Crypt overlay ---- */
