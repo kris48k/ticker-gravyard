@@ -182,6 +182,7 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
           aria-label="The graveyard. Swipe, scroll or use the arrow keys to walk between graves."
         >
           <div className="cemetery__strip" style={{ width: layout.stripW }}>
+            <div className="cemetery__decor" aria-hidden="true" />
             {SORTED.map((d, i) => {
               const s = layout.stones[i]
               return (
@@ -195,6 +196,7 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
                     zIndex: s.plane + 1,
                   }}
                 >
+                  <span className="cemetery__mound" aria-hidden="true" />
                   <Tombstone
                     death={d}
                     variant={i % 6}
@@ -218,6 +220,7 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
             <p className="cemetery__foot" style={{ left: layout.endX }}>
               Rest in prices.
             </p>
+            <div className="cemetery__fringe" aria-hidden="true" />
           </div>
         </div>
 
