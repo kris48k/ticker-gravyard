@@ -4,7 +4,7 @@ import { Tombstone } from './Tombstone'
 import { WalkHint } from './WalkHint'
 import { DEATHS } from '../data/deaths'
 import type { Death } from '../types'
-import { computeLayout } from '../lib/cemeteryLayout'
+import { computeLayout, scrollTargetFor, yearMarkers } from '../lib/cemeteryLayout'
 import { NO_OFFERINGS } from '../lib/offerings'
 import { useOfferings } from '../lib/useOfferings'
 import { useViewportWidth } from '../lib/useViewportWidth'
@@ -16,6 +16,9 @@ interface CemeterySceneProps {
   onHover?: (id: string | null) => void
 }
 
+// Oldest death on the left, newest on the right.
+const SORTED: Death[] = [...DEATHS].sort((a, b) => a.death.localeCompare(b.death))
+
 const NUDGE_KEY = 'ticker-graveyard-nudged'
 const NUDGE_DISTANCE = 140
 const NUDGE_MS = 1500
@@ -24,7 +27,23 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
   const [open, setOpen] = useState<Death | null>(null)
   const { map: offerings, offer } = useOfferings()
   const viewportW = useViewportWidth()
-  const layout = useMemo(() => computeLayout(DEATHS.length, viewportW), [viewportW])
+  const layout = useMemo(() => computeLayout(SORTED.length, viewportW), [viewportW])
+  const markers = useMemo(
+    () =>
+      yearMarkers(
+        SORTED.map((d) => Number(d.death.slice(0, 4))),
+        layout.stones.map((st) => st.left),
+        layout.step,
+      ),
+    [layout],
+  )
+  // where each year sits on the timeline bar, as a % of its width
+  const tickPct = useMemo(() => {
+    const max = layout.stripW - viewportW
+    return markers.map((m) =>
+      max > 0 ? (scrollTargetFor(m.x, viewportW, layout.stripW) / max) * 100 : 0,
+    )
+  }, [markers, layout, viewportW])
 
   const rootRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
@@ -32,6 +51,7 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
   const [atStart, setAtStart] = useState(true)
   const [atEnd, setAtEnd] = useState(false)
   const [walked, setWalked] = useState(false)
+  const [activeYear, setActiveYear] = useState(0)
 
   // Keep the parallax and progress CSS variables in step with the scroll.
   const syncScroll = useCallback(() => {
@@ -44,7 +64,14 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
     setAtStart(el.scrollLeft < 8)
     setAtEnd(el.scrollLeft >= max - 8)
     if (el.scrollLeft > 60 && !nudging.current) setWalked(true)
-  }, [])
+    // the year whose sign was passed most recently
+    const reach = el.scrollLeft + el.clientWidth * 0.45
+    let idx = 0
+    markers.forEach((m, i) => {
+      if (m.x <= reach) idx = i
+    })
+    setActiveYear(idx)
+  }, [markers])
 
   useEffect(() => {
     syncScroll()
@@ -112,6 +139,15 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
     }
   }, [reduced])
 
+  const jumpTo = (x: number) => {
+    const el = scrollerRef.current
+    if (!el) return
+    el.scrollTo({
+      left: scrollTargetFor(x, el.clientWidth, el.scrollWidth),
+      behavior: reduced ? 'auto' : 'smooth',
+    })
+  }
+
   const page = (dir: 1 | -1) => {
     const el = scrollerRef.current
     if (!el) return
@@ -145,7 +181,7 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
           aria-label="The graveyard. Swipe, scroll or use the arrow keys to walk between graves."
         >
           <div className="cemetery__strip" style={{ width: layout.stripW }}>
-            {DEATHS.map((d, i) => {
+            {SORTED.map((d, i) => {
               const s = layout.stones[i]
               return (
                 <div
@@ -169,6 +205,15 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
                 </div>
               )
             })}
+            {markers.map((m) => (
+              <div key={m.year} className="cemetery__year" style={{ left: m.x }} aria-hidden="true">
+                <span className="cemetery__year-num">{m.year}</span>
+                <span className="cemetery__year-count">
+                  {m.count} {m.count === 1 ? 'death' : 'deaths'}
+                </span>
+                <span className="cemetery__year-line" />
+              </div>
+            ))}
             <p className="cemetery__foot" style={{ left: layout.endX }}>
               Rest in prices.
             </p>
@@ -201,9 +246,25 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
 
         <WalkHint visible={!walked} />
 
-        <div className="cemetery__progress" aria-hidden="true">
-          <span />
-        </div>
+        <nav className="timeline" aria-label="Timeline: when each asset died. Choose a year to jump there.">
+          <div className="timeline__rail" aria-hidden="true">
+            <span />
+          </div>
+          {markers.map((m, i) => (
+            <button
+              key={m.year}
+              type="button"
+              className={`timeline__tick${i === activeYear ? ' is-active' : ''}`}
+              style={{ left: `${tickPct[i]}%` }}
+              onClick={() => jumpTo(m.x)}
+              aria-label={`Jump to ${m.year}, ${m.count} ${m.count === 1 ? 'death' : 'deaths'}`}
+              aria-current={i === activeYear ? 'true' : undefined}
+            >
+              <span className="timeline__year">{m.year}</span>
+              <span className="timeline__dot" />
+            </button>
+          ))}
+        </nav>
       </div>
 
       {open && (

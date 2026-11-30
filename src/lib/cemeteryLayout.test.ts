@@ -1,5 +1,39 @@
 import { describe, expect, it } from 'vitest'
-import { computeLayout } from './cemeteryLayout'
+import { computeLayout, scrollTargetFor, yearMarkers } from './cemeteryLayout'
+
+describe('yearMarkers', () => {
+  it('makes one marker per year and counts the stones', () => {
+    const m = yearMarkers([2001, 2001, 2008, 2008, 2008, 2022], [100, 300, 500, 700, 900, 1100], 200)
+    expect(m.map((x) => [x.year, x.count, x.index])).toEqual([
+      [2001, 2, 0],
+      [2008, 3, 2],
+      [2022, 1, 5],
+    ])
+  })
+
+  it('puts a sign in the gap before the first stone of a year', () => {
+    const m = yearMarkers([2001, 2008], [300, 500], 200)
+    expect(m[1].x).toBe(400)
+    expect(m[0].x).toBe(200)
+  })
+
+  it('keeps the first sign off the left edge', () => {
+    expect(yearMarkers([2001], [100], 200)[0].x).toBe(70)
+  })
+
+  it('returns nothing for no stones', () => {
+    expect(yearMarkers([], [], 200)).toEqual([])
+  })
+})
+
+describe('scrollTargetFor', () => {
+  it('shows the sign near the left and stays inside the strip', () => {
+    expect(scrollTargetFor(1000, 1000, 5000)).toBe(800)
+    expect(scrollTargetFor(50, 1000, 5000)).toBe(0)
+    expect(scrollTargetFor(4900, 1000, 5000)).toBe(4000)
+    expect(scrollTargetFor(100, 1000, 800)).toBe(0)
+  })
+})
 
 describe('computeLayout', () => {
   it('is the same every time for the same input', () => {

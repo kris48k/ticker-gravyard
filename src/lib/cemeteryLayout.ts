@@ -43,6 +43,40 @@ const PLANES: { bottom: number; scale: [number, number] }[] = [
   { bottom: 10, scale: [0.9, 1.0] },
 ]
 
+export interface YearMarker {
+  year: number
+  /** where the year sign stands, px from the strip's left edge */
+  x: number
+  /** how many stones died in this year */
+  count: number
+  /** index of the first stone of this year */
+  index: number
+}
+
+/**
+ * One marker per year. `years` must be in the same order as `lefts` (the stones
+ * sorted by death date). A sign stands in the gap before the year's first stone.
+ */
+export function yearMarkers(years: number[], lefts: number[], step: number): YearMarker[] {
+  const out: YearMarker[] = []
+  years.forEach((year, i) => {
+    const last = out[out.length - 1]
+    if (last && last.year === year) {
+      last.count += 1
+      return
+    }
+    const gap = i === 0 ? lefts[0] - step * 0.5 : (lefts[i - 1] + lefts[i]) / 2
+    out.push({ year, x: Math.max(gap, 70), count: 1, index: i })
+  })
+  return out
+}
+
+/** The scroll position that shows `x` near the left of the screen (clamped). */
+export function scrollTargetFor(x: number, viewportW: number, stripW: number): number {
+  const max = Math.max(stripW - viewportW, 0)
+  return Math.min(Math.max(x - viewportW * 0.2, 0), max)
+}
+
 export function computeLayout(count: number, viewportW: number, seed = 42): CemeteryLayout {
   const W = Math.max(viewportW, 320)
   const target = Math.min(Math.max(W / 5.5, 190), 260)
