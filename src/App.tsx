@@ -20,11 +20,9 @@ function App() {
         hoveredId={view === 'cemetery' ? hoveredId : null}
       />
       {view === 'cemetery' ? (
-        <CemeteryScene
-          reduced={reduced}
-          onBury={() => setView('bury')}
-          onHover={setHoveredId}
-        />
+        // To bring the "Bury your own trade" button back, pass
+        // onBury={() => setView('bury')} here.
+        <CemeteryScene reduced={reduced} onHover={setHoveredId} />
       ) : (
         <BuryView reduced={reduced} onBack={() => setView('cemetery')} />
       )}

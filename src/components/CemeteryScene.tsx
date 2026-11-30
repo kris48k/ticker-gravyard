@@ -168,9 +168,11 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
 
         <header className="cemetery__header">
           <h1 className="cemetery__title">The Ticker Graveyard</h1>
-          <button type="button" className="bury-btn" onClick={onBury}>
-            Bury your own trade
-          </button>
+          {onBury && (
+            <button type="button" className="bury-btn" onClick={onBury}>
+              Bury your own trade
+            </button>
+          )}
         </header>
 
         <div
