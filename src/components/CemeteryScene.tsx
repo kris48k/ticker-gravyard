@@ -227,7 +227,6 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
             <p className="cemetery__foot" style={{ left: layout.endX }}>
               Rest in prices.
             </p>
-            <div className="cemetery__fringe" aria-hidden="true" />
           </div>
         </div>
 
