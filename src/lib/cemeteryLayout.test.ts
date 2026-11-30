@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeLayout, scrollTargetFor, yearMarkers } from './cemeteryLayout'
+import { computeLayout, scrollTargetFor, stoneWidthFor, yearMarkers } from './cemeteryLayout'
 
 describe('yearMarkers', () => {
   it('makes one marker per year and counts the stones', () => {
@@ -32,6 +32,22 @@ describe('scrollTargetFor', () => {
     expect(scrollTargetFor(50, 1000, 5000)).toBe(0)
     expect(scrollTargetFor(4900, 1000, 5000)).toBe(4000)
     expect(scrollTargetFor(100, 1000, 800)).toBe(0)
+  })
+})
+
+describe('stoneWidthFor', () => {
+  it('is small on phones and 200 on larger screens', () => {
+    expect(stoneWidthFor(360)).toBe(136)
+    expect(stoneWidthFor(390)).toBeCloseTo(140.4)
+    expect(stoneWidthFor(768)).toBe(200)
+    expect(stoneWidthFor(1920)).toBe(200)
+  })
+
+  it('shows at least two whole stones on a phone', () => {
+    for (const w of [360, 390, 430]) {
+      const { step } = computeLayout(24, w)
+      expect(step).toBeLessThan(w / 1.9)
+    }
   })
 })
 

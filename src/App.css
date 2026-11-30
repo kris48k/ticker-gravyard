@@ -33,7 +33,7 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
-  width: clamp(150px, 70vw, 200px);
+  width: var(--stone-w, clamp(150px, 70vw, 200px));
 }
 
 .tombstone-btn:focus-visible {
@@ -948,14 +948,3 @@
   min-width: 0;
 }
 
-/* Tombstone takes full column width on very narrow screens */
-@media (max-width: 360px) {
-  .tombstone-btn {
-    width: 100%;
-    max-width: 100%;
-  }
-  .bury__result .tombstone-btn {
-    width: 100%;
-    max-width: 100%;
-  }
-}

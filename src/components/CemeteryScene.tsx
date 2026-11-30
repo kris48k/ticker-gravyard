@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { CryptOverlay } from './CryptOverlay'
 import { Tombstone } from './Tombstone'
 import { WalkHint } from './WalkHint'
 import { DEATHS } from '../data/deaths'
 import type { Death } from '../types'
-import { computeLayout, scrollTargetFor, yearMarkers } from '../lib/cemeteryLayout'
+import { computeLayout, scrollTargetFor, stoneWidthFor, yearMarkers } from '../lib/cemeteryLayout'
 import { NO_OFFERINGS } from '../lib/offerings'
 import { useOfferings } from '../lib/useOfferings'
 import { useViewportWidth } from '../lib/useViewportWidth'
@@ -156,7 +157,11 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
 
   return (
     <>
-      <div className="cemetery" ref={rootRef}>
+      <div
+        className="cemetery"
+        ref={rootRef}
+        style={{ '--stone-w': `${stoneWidthFor(viewportW)}px` } as CSSProperties}
+      >
         {/* Ground: moonlit grass, moonbeam, path, and the parallax silhouette */}
         <div className="cemetery__ground" aria-hidden="true">
           <div className="cemetery__ground-grass" />

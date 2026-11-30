@@ -77,9 +77,15 @@ export function scrollTargetFor(x: number, viewportW: number, stripW: number): n
   return Math.min(Math.max(x - viewportW * 0.2, 0), max)
 }
 
+/** Width of one stone in px: smaller on phones, 200 from about 560 px up. */
+export function stoneWidthFor(viewportW: number): number {
+  return Math.min(200, Math.max(136, viewportW * 0.36))
+}
+
 export function computeLayout(count: number, viewportW: number, seed = 42): CemeteryLayout {
   const W = Math.max(viewportW, 320)
-  const target = Math.min(Math.max(W / 5.5, 190), 260)
+  // On phones, stones are small, so pack more of them on screen
+  const target = W < 700 ? stoneWidthFor(W) * 1.15 : Math.min(Math.max(W / 5.5, 190), 260)
   // k whole stones fit on screen, and stone number k is cut by the right edge
   const k = Math.max(1, Math.round(W / target - 0.65))
   const step = W / (k + 0.65)
