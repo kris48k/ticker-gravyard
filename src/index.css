@@ -31,6 +31,7 @@
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua',
     Georgia, serif;
+  --display: var(--font-witch), 'Iowan Old Style', Georgia, serif;
   --mono: ui-monospace, 'SF Mono', Consolas, monospace;
 
   font: 16px/1.5 var(--sans);
