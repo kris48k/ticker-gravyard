@@ -22,8 +22,8 @@ fallback when it is unreachable.
 
 - In scope: cemetery scene, baked dataset, tombstones, hover, crypt view,
   "Bury your own trade," image export.
-- Out of scope: user accounts, backend, persistence between visits, live data for
-  the main cemetery. The design is **mobile-first**: layouts and interactions are
+- Out of scope: user accounts and live data for the main cemetery. A backend is
+  allowed (the app runs on Next.js); none is required yet. The design is **mobile-first**: layouts and interactions are
   built for a narrow vertical touch viewport first, then scale up to desktop where
   hover becomes a progressive enhancement.
 
@@ -190,10 +190,11 @@ dependency, so that the demo never breaks on stage.
 
 ### NFR-4 — Build and tooling
 
-- **NFR-4.1** THE SYSTEM SHALL build with the existing Vite + React 19 + TypeScript
+- **NFR-4.1** THE SYSTEM SHALL build with the Next.js + React 19 + TypeScript
   toolchain (`npm run build`) and pass `npm run lint` (oxlint).
-- **NFR-4.2** THE SYSTEM SHALL remain a client-only app: no backend, no server-side
-  code.
+- **NFR-4.2** THE SYSTEM SHALL keep the main cemetery working with no server
+  calls, so the demo never depends on a backend. (Server routes may be added
+  for extra features.)
 
 ---
 

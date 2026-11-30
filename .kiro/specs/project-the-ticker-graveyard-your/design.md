@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-A client-only React 19 + TypeScript + Vite app. No backend, no persistence. The main
+A Next.js (App Router) + React 19 + TypeScript app. The scene renders in the browser only; a backend is allowed but none is required yet. The main
 cemetery renders from a baked JSON dataset over a Canvas 2D atmosphere layer. Each
 tombstone is an SVG whose price curve is carved into the stone via a clip mask. A
 full-screen overlay ("crypt") opens on tap with an enlarged chart and timeline notes.

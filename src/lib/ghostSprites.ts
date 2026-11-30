@@ -1,3 +1,5 @@
+import { BASE_PATH } from './basePath'
+
 // 30 cartoon ghost sprites in public/ghosts (cut from a sheet by
 // scripts/slice-ghosts.py). Each stone gets one, chosen from its id.
 
@@ -11,5 +13,5 @@ export function ghostIndex(id: string): number {
 }
 
 export function ghostSrc(index: number): string {
-  return `${import.meta.env.BASE_URL}ghosts/ghost-${String(index).padStart(2, '0')}.png`
+  return `${BASE_PATH}/ghosts/ghost-${String(index).padStart(2, '0')}.png`
 }

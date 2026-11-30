@@ -8,15 +8,17 @@ Built for the [Kiroween Hackathon](https://kiroween.devpost.com/) (Costume Conte
 
 ```bash
 npm install
-npm run dev      # local dev server (HMR)
-npm run build    # production build → dist/
-npm test         # unit tests (Vitest)
-npm run lint     # oxlint
+npm run dev        # local dev server (http://localhost:3000)
+npm run build      # production build
+npm start          # serve the production build
+npm test           # unit tests (Vitest)
+npm run lint       # oxlint
+npm run typecheck  # tsc --noEmit
 ```
 
 ## Stack
 
-- React 19 + TypeScript + Vite 8
+- Next.js 16 (App Router) + React 19 + TypeScript
 - SVG tombstones with `clipPath` carved charts
 - Canvas 2D atmosphere (fog, moon, crows) — no WebGL dependency
 - Baked JSON dataset (24 hand-picked deaths, ~100 price points each)
@@ -27,6 +29,7 @@ npm run lint     # oxlint
 
 ```
 src/
+  app/                        # Next.js App Router (layout, page)
   types.ts                    # Death, PricePoint, BuryResult
   data/
     deaths.json               # baked dataset (24 entries, ~100 pts each)

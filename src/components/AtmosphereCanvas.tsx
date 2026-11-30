@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { BASE_PATH } from '../lib/basePath'
 
 interface AtmosphereCanvasProps {
   reduced: boolean
@@ -183,7 +184,7 @@ export function AtmosphereCanvas({ reduced, hoveredId }: AtmosphereCanvasProps) 
         cancelAnimationFrame(raf)
       }
     }
-    moonImg.src = `${import.meta.env.BASE_URL}moon.png`
+    moonImg.src = `${BASE_PATH}/moon.png`
 
     const groundY = () => h * 0.6  // canvas horizon line
 
