@@ -123,6 +123,31 @@
     linear-gradient(180deg, transparent 55%, rgba(8, 14, 26, 0.95) 100%);
 }
 
+/* The ground itself: rises to a horizon just above the back row of stones */
+.cemetery__ground-earth {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40%;
+  background:
+    radial-gradient(40% 30% at 18% 40%, rgba(120, 150, 200, 0.1), transparent 70%),
+    radial-gradient(45% 30% at 74% 55%, rgba(120, 150, 200, 0.08), transparent 70%),
+    repeating-linear-gradient(
+      100deg,
+      transparent 0 14px,
+      rgba(150, 175, 215, 0.035) 14px 15px,
+      transparent 15px 31px
+    ),
+    linear-gradient(
+      180deg,
+      rgba(24, 38, 54, 0) 0%,
+      rgba(24, 38, 54, 0.92) 7%,
+      rgba(14, 24, 38, 0.97) 45%,
+      #060a14 100%
+    );
+}
+
 /* Moonbeam: a column of warm amber moonlight from the moon to the ground */
 .cemetery__ground-moonbeam {
   position: absolute;
@@ -153,7 +178,7 @@
   background-image: url('/cemetery-silhouette-wide.png');
   background-repeat: repeat-x;
   background-size: auto 62%;
-  background-position-y: bottom;
+  background-position-y: bottom 38%;
   background-position-x: calc(var(--scroll-x, 0) * -0.3px);
   opacity: 0.92;
 }
@@ -243,7 +268,7 @@
 .cemetery__plot {
   position: absolute;
   transform-origin: bottom center;
-  filter: drop-shadow(0 18px 12px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
 }
 
 /* Back row: far away, dimmer */

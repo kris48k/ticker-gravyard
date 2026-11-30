@@ -160,6 +160,7 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
         {/* Ground: moonlit grass, moonbeam, path, and the parallax silhouette */}
         <div className="cemetery__ground" aria-hidden="true">
           <div className="cemetery__ground-grass" />
+          <div className="cemetery__ground-earth" />
           <div className="cemetery__ground-moonbeam" />
           <div className="cemetery__ground-path" />
           <div className="cemetery__ground-silhouette" />
@@ -190,7 +191,7 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
                   style={{
                     left: `${s.left}px`,
                     bottom: `${s.bottomPct}%`,
-                    transform: `translateX(-50%) rotate(${s.rotate}deg) scale(${s.scale})`,
+                    transform: `translate(-50%, 6.5%) rotate(${s.rotate}deg) scale(${s.scale})`,
                     zIndex: s.plane + 1,
                   }}
                 >
