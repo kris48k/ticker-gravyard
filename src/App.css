@@ -129,7 +129,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 40%;
+  height: 50%;
   background: linear-gradient(180deg, #1e2c48 0%, #172238 60%, #0f1728 100%);
 }
 
@@ -163,7 +163,7 @@
   background-image: url('/cemetery-silhouette-wide.png');
   background-repeat: repeat-x;
   background-size: auto 62%;
-  background-position-y: bottom 38%;
+  background-position-y: bottom 48%;
   background-position-x: calc(var(--scroll-x, 0) * -0.3px);
   opacity: 0.92;
 }
@@ -261,7 +261,7 @@
   left: 0;
   bottom: 0;
   width: 100%;
-  height: 40%;
+  height: 50%;
   background: url('/ground-ink.png') repeat left top / 800px 60px;
   pointer-events: none;
 }
