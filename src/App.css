@@ -130,16 +130,14 @@
   right: 0;
   bottom: 0;
   height: 40%;
-  /* top starts in the silhouette's ink colour, so the trees melt into the
-     ground; the moonlit blue comes in lower down */
+  /* Solid ink at the top: it sits under the silhouette's own ink band, so
+     there is no edge and the fog drawn behind can't shine through. The
+     moonlit blue comes in slowly lower down. */
   background: linear-gradient(
     180deg,
-    rgba(5, 5, 16, 0) 0%,
-    rgba(5, 5, 16, 0.25) 5%,
-    rgba(5, 5, 16, 0.6) 10%,
-    rgba(5, 5, 16, 0.88) 15%,
-    #050510 20%,
-    #070c18 30%,
+    #050510 0%,
+    #050510 12%,
+    #070c18 24%,
     #0d1628 42%,
     #152037 54%,
     #1a2742 64%,
