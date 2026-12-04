@@ -36,7 +36,7 @@ describe('loadDeaths', () => {
 
   it('ships a 20-30 entry dataset of 100-point curves', () => {
     expect(DEATHS.length).toBeGreaterThanOrEqual(20)
-    expect(DEATHS.length).toBeLessThanOrEqual(30)
+    expect(DEATHS.length).toBeLessThanOrEqual(70)
     for (const d of DEATHS) expect(d.points).toHaveLength(100)
   })
 })

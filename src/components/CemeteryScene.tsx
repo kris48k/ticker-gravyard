@@ -43,6 +43,20 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
   const [open, setOpen] = useState<Death | null>(null)
   const { map: offerings, offer } = useOfferings()
   const { status } = useSession()
+  // candle counts from the database, shared by all visitors
+  const [shared, setShared] = useState<Record<string, number>>({})
+  const loadShared = useCallback(() => {
+    fetch(`${BASE_PATH}/api/candles`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((rows: { stone_id: string; count: number | string }[]) => {
+        const m: Record<string, number> = {}
+        for (const r of rows) m[r.stone_id] = Number(r.count)
+        setShared(m)
+      })
+      .catch(() => {})
+  }, [])
+  useEffect(loadShared, [loadShared])
+  const shown = (id: string) => Math.max(shared[id] ?? 0, offerings[id]?.candles ?? 0)
   const { providers, ready } = useAuthProviders()
   // stone id whose candle is waiting for the visitor to sign in
   const [signInFor, setSignInFor] = useState<string | null>(null)
@@ -63,13 +77,15 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ stoneId: id }),
-        }).catch(() => {})
+        })
+          .then(loadShared)
+          .catch(() => {})
       }
       setJustLit({ id, key: Date.now(), delay })
       window.clearTimeout(litTimer.current)
       litTimer.current = window.setTimeout(() => setJustLit(null), 3200 + delay * 1000)
     },
-    [offer, offerings, status],
+    [offer, offerings, status, loadShared],
   )
 
   // Light a candle only when signed in. With no social login set up at all,
@@ -284,7 +300,7 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
                   <Tombstone
                     death={d}
                     variant={i % 6}
-                    offerings={offerings[d.id]}
+                    offerings={{ candles: shown(d.id) }}
                     celebrate={justLit?.id === d.id ? justLit : undefined}
                     reducedMotion={reduced}
                     onHover={onHover}
@@ -359,7 +375,8 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
         <CryptOverlay
           death={open}
           onClose={() => setOpen(null)}
-          offerings={offerings[open.id] ?? NO_OFFERINGS}
+          offerings={{ ...(offerings[open.id] ?? NO_OFFERINGS), candles: shown(open.id) }}
+          lit={(offerings[open.id]?.candles ?? 0) >= 1}
           onOffer={() => requestCandle(open.id)}
           celebrateKey={justLit?.id === open.id ? justLit.key : undefined}
         />

@@ -8,6 +8,8 @@ interface CryptOverlayProps {
   death: Death
   onClose: () => void
   offerings: Offering
+  /** this visitor already lit a candle here */
+  lit?: boolean
   onOffer: (kind: OfferingKind) => void
   /** set right after a candle is lit here: plays the "+1" pop */
   celebrateKey?: number
@@ -15,7 +17,7 @@ interface CryptOverlayProps {
 
 const CHART_BOX: Box = { x: 60, y: 40, w: 680, h: 240 }
 
-export function CryptOverlay({ death, onClose, offerings, onOffer, celebrateKey }: CryptOverlayProps) {
+export function CryptOverlay({ death, onClose, offerings, lit = false, onOffer, celebrateKey }: CryptOverlayProps) {
   const closeRef = useRef<HTMLButtonElement>(null)
   const prevFocus = useRef<HTMLElement | null>(null)
   const onCloseRef = useRef(onClose)
@@ -48,6 +50,18 @@ export function CryptOverlay({ death, onClose, offerings, onOffer, celebrateKey 
     t1 === t0
       ? CHART_BOX.x + CHART_BOX.w / 2
       : CHART_BOX.x + ((n.t - t0) / (t1 - t0)) * CHART_BOX.w
+
+  // year labels along the x axis, placed by time between birth and death
+  const y0 = new Date(t0).getUTCFullYear()
+  const y1 = new Date(t1).getUTCFullYear()
+  const yearStep = Math.max(1, Math.ceil((y1 - y0 + 1) / 8))
+  const yearTicks: { year: number; x: number }[] = []
+  for (let y = y0; y <= y1; y += yearStep) {
+    const t = Math.max(t0, Date.UTC(y, 0, 1))
+    const x =
+      t1 === t0 ? CHART_BOX.x + CHART_BOX.w / 2 : CHART_BOX.x + ((t - t0) / (t1 - t0)) * CHART_BOX.w
+    yearTicks.push({ year: y, x })
+  }
 
   const hasNotes = Array.isArray(death.notes) && death.notes.length > 0
 
@@ -82,11 +96,11 @@ export function CryptOverlay({ death, onClose, offerings, onOffer, celebrateKey 
           <button
             type="button"
             className="offer-btn offer-btn--candle"
-            disabled={offerings.candles >= 1}
+            disabled={lit}
             onClick={() => onOffer('candles')}
             aria-label={`Light a candle for ${death.name}. ${offerings.candles} lit so far.`}
           >
-            <span aria-hidden="true">🕯️</span> {offerings.candles >= 1 ? 'Candle lit' : 'Light a candle'}
+            <span aria-hidden="true">🕯️</span> {lit ? 'Candle lit' : 'Light a candle'}
             <span
               key={celebrateKey}
               className={`offer-btn__count${celebrateKey ? ' offer-btn__count--pop' : ''}`}
@@ -125,12 +139,31 @@ export function CryptOverlay({ death, onClose, offerings, onOffer, celebrateKey 
             strokeLinejoin="round"
             strokeLinecap="round"
           />
+          {yearTicks.map((yt) => (
+            <g key={yt.year}>
+              <line
+                x1={yt.x}
+                y1={CHART_BOX.y + CHART_BOX.h}
+                x2={yt.x}
+                y2={CHART_BOX.y + CHART_BOX.h + 5}
+                stroke="var(--stone-edge)"
+              />
+              <text
+                x={yt.x}
+                y={CHART_BOX.y + CHART_BOX.h + 18}
+                textAnchor="middle"
+                className="crypt__axis"
+              >
+                {yt.year}
+              </text>
+            </g>
+          ))}
           <text x={CHART_BOX.x} y={CHART_BOX.y - 8} className="crypt__axis">
             peak {formatPrice(death.peak)}
           </text>
           <text
             x={CHART_BOX.x + CHART_BOX.w}
-            y={CHART_BOX.y + CHART_BOX.h + 20}
+            y={CHART_BOX.y + CHART_BOX.h + 36}
             textAnchor="end"
             className="crypt__axis"
           >

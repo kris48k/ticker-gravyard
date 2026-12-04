@@ -8,11 +8,17 @@ export function AuthButton() {
   const { name, image } = session.user
   return (
     <div className="auth">
-      {image && <img className="auth__avatar" src={image} alt="" width={32} height={32} />}
-      <span className="auth__name">{name ?? 'Mourner'}</span>
-      <button type="button" className="auth-btn" onClick={() => void signOut()}>
-        Sign out
-      </button>
+      {image && (
+        <button
+          type="button"
+          title="Sign out"
+          aria-label={`Sign out ${name ?? ''}`.trim()}
+          onClick={() => void signOut()}
+          style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer' }}
+        >
+          <img className="auth__avatar" src={image} alt="" width={32} height={32} />
+        </button>
+      )}
     </div>
   )
 }

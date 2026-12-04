@@ -8,6 +8,7 @@
 import { writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { MORE_ROWS } from './more-deaths.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const OUT = join(__dirname, '..', 'src', 'data', 'deaths.json')
@@ -254,10 +255,59 @@ const ENTRIES = [
     sources: ['https://finance.yahoo.com/quote/AMC/history', 'https://en.wikipedia.org/wiki/AMC_Theatres'],
     notes: [{ t: Date.parse('2021-06-02'), label: 'Rallies to ~$72' }],
   },
+  {
+    id: 'srm', name: 'Serum (SRM)', symbol: 'SRM', category: 'crypto',
+    birth: '2020-08-11', death: '2022-11-15', peak: 13.8, end: 0.02, shape: 'crypto', seed: 125,
+    cause: 'The exchange it ran on lived inside FTX and Alameda; when they fell, the token went with them.',
+    sources: ['https://www.coingecko.com/en/coins/serum', 'https://en.wikipedia.org/wiki/FTX'],
+  },
+  {
+    id: 'ipet', name: 'Pets.com (IPET)', symbol: 'IPET', category: 'bankruptcy',
+    birth: '2000-02-11', death: '2000-11-07', peak: 14.0, end: 0.19, shape: 'longdecline', seed: 126,
+    cause: 'A sock-puppet mascot and a Super Bowl ad, but it sold pet food at a loss; it was liquidated within a year of its IPO.',
+    sources: ['https://en.wikipedia.org/wiki/Pets.com', 'https://www.investopedia.com/terms/d/dotcom-bubble.asp'],
+    notes: [{ t: Date.parse('2000-11-07'), label: 'Announces liquidation' }],
+  },
+  {
+    id: 'wdi', name: 'Wirecard (WDI)', symbol: 'WDI', category: 'fraud',
+    birth: '2005-10-19', death: '2020-06-25', peak: 191.0, end: 0.4, shape: 'fraud', seed: 127,
+    cause: 'EUR 1.9 billion in cash that auditors could not find did not exist; the payments firm filed for insolvency.',
+    sources: ['https://en.wikipedia.org/wiki/Wirecard', 'https://www.investopedia.com/wirecard-scandal-5071688'],
+    notes: [{ t: Date.parse('2020-06-18'), label: 'Admits EUR 1.9B is missing' }, { t: Date.parse('2020-06-25'), label: 'Files for insolvency' }],
+  },
+  {
+    id: 'sivb', name: 'Silicon Valley Bank (SIVB)', symbol: 'SIVB', category: 'bankruptcy',
+    birth: '1995-01-01', death: '2023-03-10', peak: 763.0, end: 0.1, shape: 'fraud', seed: 128,
+    cause: 'A bond portfolio lost value as rates rose; depositors pulled $42 billion in one day and regulators closed the bank.',
+    sources: ['https://en.wikipedia.org/wiki/Collapse_of_Silicon_Valley_Bank', 'https://www.fdic.gov/resources/resolutions/bank-failures/in-focus/2023-svb.html'],
+    notes: [{ t: Date.parse('2023-03-08'), label: 'Announces a $1.8B loss and a share sale' }, { t: Date.parse('2023-03-10'), label: 'Seized by the FDIC' }],
+  },
+  {
+    id: 'sbny', name: 'Signature Bank (SBNY)', symbol: 'SBNY', category: 'bankruptcy',
+    birth: '2004-03-09', death: '2023-03-12', peak: 374.0, end: 70.0, shape: 'fraud', seed: 129,
+    cause: 'Hit by a run on deposits two days after SVB failed, regulators closed it over the weekend.',
+    sources: ['https://en.wikipedia.org/wiki/Signature_Bank', 'https://www.fdic.gov/bank-failures/in-focus/2023-signature'],
+    notes: [{ t: Date.parse('2023-03-12'), label: 'Closed by New York regulators' }],
+  },
+  {
+    id: 'nt', name: 'Nortel Networks (NT)', symbol: 'NT', category: 'bankruptcy',
+    birth: '1995-01-01', death: '2009-01-14', peak: 124.0, end: 0.1, shape: 'longdecline', seed: 130,
+    cause: 'The telecom giant rode the dot-com boom, then lost its customers and filed for bankruptcy.',
+    sources: ['https://en.wikipedia.org/wiki/Nortel', 'https://www.investopedia.com/terms/d/dotcom-bubble.asp'],
+    notes: [{ t: Date.parse('2009-01-14'), label: 'Files for bankruptcy protection' }],
+  },
 ]
 
+const MORE_ENTRIES = MORE_ROWS.map(
+  ([id, name, symbol, category, birth, death, peak, end, shape, cause], i) => ({
+    id, name, symbol, category, birth, death, peak, end, shape, cause,
+    seed: 200 + i,
+    sources: [`https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(name)}`],
+  }),
+)
+
 function build() {
-  const out = ENTRIES.map((e) => {
+  const out = [...ENTRIES, ...MORE_ENTRIES].map((e) => {
     const points = genPoints(e)
     let peak = e.peak
     let trough = e.peak
