@@ -86,15 +86,6 @@ export function CryptOverlay({ death, onClose, offerings, onOffer }: CryptOverla
             <span aria-hidden="true">🕯️</span> Light a candle
             <span className="offer-btn__count" aria-live="polite">{offerings.candles}</span>
           </button>
-          <button
-            type="button"
-            className="offer-btn offer-btn--flower"
-            onClick={() => onOffer('flowers')}
-            aria-label={`Leave a flower for ${death.name}. ${offerings.flowers} left so far.`}
-          >
-            <span aria-hidden="true">🌸</span> Leave a flower
-            <span className="offer-btn__count" aria-live="polite">{offerings.flowers}</span>
-          </button>
         </div>
 
         <svg

@@ -877,12 +877,6 @@
   box-shadow: 0 0 16px rgba(255, 179, 71, 0.3);
 }
 
-.offer-btn--flower:hover {
-  border-color: #e58fb4;
-  background: rgba(229, 143, 180, 0.14);
-  box-shadow: 0 0 16px rgba(229, 143, 180, 0.3);
-}
-
 .offer-btn__count {
   min-width: 1.6em;
   padding: 1px 8px;

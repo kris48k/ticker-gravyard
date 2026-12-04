@@ -28,8 +28,8 @@ const SLAB_UPPER = 'M26,284 L214,284 L220,306 L20,306 Z'
 const SLAB_LOWER = 'M8,306 L232,306 L238,326 L2,326 Z'
 const CHART_BOX = { x: 44, y: 116, w: 152, h: 90 }
 
-const CANDLE_X = [40, 58, 76]
-const FLOWER_X = [176, 192, 208]
+// candles fill in from the left, then the right, around the counter
+const CANDLE_X = [40, 200, 58, 182, 76, 164]
 const GROUND_Y = 346
 
 function Candle({ x, glowId, delay }: { x: number; glowId: string; delay: number }) {
@@ -46,37 +46,12 @@ function Candle({ x, glowId, delay }: { x: number; glowId: string; delay: number
   )
 }
 
-function Flower({ x, tilt }: { x: number; tilt: number }) {
-  const cy = GROUND_Y - 16
-  return (
-    <g transform={`rotate(${tilt} ${x} ${GROUND_Y})`}>
-      <path d={`M${x},${GROUND_Y} Q${x + 1.5},${GROUND_Y - 8} ${x},${cy}`} fill="none" stroke="#4d8a5c" strokeWidth="1.5" strokeLinecap="round" />
-      <path d={`M${x},${GROUND_Y - 6} q4,-3 6,-1 q-3,4 -6,1 Z`} fill="#4d8a5c" />
-      {[0, 72, 144, 216, 288].map((a) => (
-        <circle
-          key={a}
-          cx={x + Math.cos((a * Math.PI) / 180) * 3.2}
-          cy={cy + Math.sin((a * Math.PI) / 180) * 3.2}
-          r="2.7"
-          fill="#e58fb4"
-          stroke={STONE.outline}
-          strokeWidth="0.4"
-        />
-      ))}
-      <circle cx={x} cy={cy} r="1.9" fill="#f2d16b" />
-    </g>
-  )
-}
-
-function OfferingCounter({ candles, flowers }: Offering) {
+function OfferingCounter({ candles }: Offering) {
   return (
     <g transform={`translate(120 ${GROUND_Y - 6})`}>
-      <rect x="-34" y="-8" width="68" height="16" rx="8" fill="rgba(5,5,16,0.78)" stroke={STONE.band} strokeWidth="0.8" />
-      <path d="M-24,-4 Q-21,0 -24,3 Q-27,0 -24,-4 Z" fill="#ffb347" />
-      <text x="-17" y="3.3" fontFamily={FONT} fontSize="9" fill={STONE.text}>{candles}</text>
-      <circle cx="6" cy="0" r="2.6" fill="#e58fb4" />
-      <circle cx="6" cy="0" r="1.1" fill="#f2d16b" />
-      <text x="12" y="3.3" fontFamily={FONT} fontSize="9" fill={STONE.text}>{flowers}</text>
+      <rect x="-18" y="-8" width="36" height="16" rx="8" fill="rgba(5,5,16,0.78)" stroke={STONE.band} strokeWidth="0.8" />
+      <path d="M-8,-4 Q-5,0 -8,3 Q-11,0 -8,-4 Z" fill="#ffb347" />
+      <text x="-1" y="3.3" fontFamily={FONT} fontSize="9" fill={STONE.text}>{candles}</text>
     </g>
   )
 }
@@ -86,7 +61,7 @@ interface TombstoneArtProps {
   /** unique prefix for clipPath/gradient ids (several stones share one page) */
   uid: string
   variant?: number
-  /** candles and flowers left on this stone */
+  /** candles lit on this stone */
   offerings?: Offering
 }
 
@@ -104,9 +79,8 @@ export function TombstoneArt({ death, uid, variant, offerings }: TombstoneArtPro
   const faceId = `${uid}-face`
   const slabId = `${uid}-slab`
   const glowId = `${uid}-glow`
-  const candles = Math.min(offerings?.candles ?? 0, CANDLE_X.length)
-  const flowers = Math.min(offerings?.flowers ?? 0, FLOWER_X.length)
-  const hasOfferings = (offerings?.candles ?? 0) > 0 || (offerings?.flowers ?? 0) > 0
+  const lit = offerings?.candles ?? 0
+  const candles = Math.min(lit, CANDLE_X.length)
 
   return (
     <g>
@@ -222,10 +196,7 @@ export function TombstoneArt({ death, uid, variant, offerings }: TombstoneArtPro
       {CANDLE_X.slice(0, candles).map((x, i) => (
         <Candle key={x} x={x} glowId={glowId} delay={i * 0.45} />
       ))}
-      {FLOWER_X.slice(0, flowers).map((x, i) => (
-        <Flower key={x} x={x} tilt={[-6, 4, -3][i]} />
-      ))}
-      {hasOfferings && <OfferingCounter candles={offerings?.candles ?? 0} flowers={offerings?.flowers ?? 0} />}
+      {lit > 0 && <OfferingCounter candles={lit} />}
     </g>
   )
 }

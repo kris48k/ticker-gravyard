@@ -1,11 +1,10 @@
-// Candles and flowers visitors leave on a stone. Stored in the browser only
-// (no backend), so counts belong to this visitor.
+// Candles visitors light on a stone. Stored in the browser only, so counts
+// belong to this visitor.
 
-export type OfferingKind = 'candles' | 'flowers'
+export type OfferingKind = 'candles'
 
 export interface Offering {
   candles: number
-  flowers: number
 }
 
 export type OfferingsMap = Record<string, Offering>
@@ -13,9 +12,9 @@ export type OfferingsMap = Record<string, Offering>
 export const OFFERING_MAX = 99
 const KEY = 'ticker-graveyard-offerings'
 
-export const NO_OFFERINGS: Offering = { candles: 0, flowers: 0 }
+export const NO_OFFERINGS: Offering = { candles: 0 }
 
-/** Return a new map with one more candle or flower on stone `id` (capped). */
+/** Return a new map with one more candle on stone `id` (capped). */
 export function addOffering(map: OfferingsMap, id: string, kind: OfferingKind): OfferingsMap {
   const cur = map[id] ?? NO_OFFERINGS
   return { ...map, [id]: { ...cur, [kind]: Math.min(cur[kind] + 1, OFFERING_MAX) } }
@@ -49,10 +48,8 @@ export function loadOfferings(store: ReadStore | undefined = defaultStore()): Of
     const out: OfferingsMap = {}
     for (const [id, v] of Object.entries(data)) {
       if (typeof v !== 'object' || v === null) continue
-      const o = v as Record<string, unknown>
-      const candles = validCount(o.candles)
-      const flowers = validCount(o.flowers)
-      if (candles || flowers) out[id] = { candles, flowers }
+      const candles = validCount((v as Record<string, unknown>).candles)
+      if (candles) out[id] = { candles }
     }
     return out
   } catch {

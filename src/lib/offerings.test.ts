@@ -13,16 +13,15 @@ function fakeStore(initial?: string) {
 }
 
 describe('addOffering', () => {
-  it('adds one candle or flower without changing the old map', () => {
+  it('adds one candle without changing the old map', () => {
     const a = addOffering({}, 'luna', 'candles')
-    const b = addOffering(a, 'luna', 'flowers')
-    expect(a).toEqual({ luna: { candles: 1, flowers: 0 } })
-    expect(b).toEqual({ luna: { candles: 1, flowers: 1 } })
+    const b = addOffering(a, 'luna', 'candles')
+    expect(a).toEqual({ luna: { candles: 1 } })
+    expect(b).toEqual({ luna: { candles: 2 } })
   })
 
   it('caps at the maximum', () => {
-    let m = { luna: { candles: OFFERING_MAX, flowers: 0 } }
-    m = addOffering(m, 'luna', 'candles') as typeof m
+    const m = addOffering({ luna: { candles: OFFERING_MAX } }, 'luna', 'candles')
     expect(m.luna.candles).toBe(OFFERING_MAX)
   })
 })
@@ -30,16 +29,21 @@ describe('addOffering', () => {
 describe('load / save', () => {
   it('round-trips', () => {
     const s = fakeStore()
-    saveOfferings({ ftt: { candles: 3, flowers: 2 } }, s)
-    expect(loadOfferings(s)).toEqual({ ftt: { candles: 3, flowers: 2 } })
+    saveOfferings({ ftt: { candles: 3 } }, s)
+    expect(loadOfferings(s)).toEqual({ ftt: { candles: 3 } })
+  })
+
+  it('drops old flower counts from earlier saves', () => {
+    const s = fakeStore(JSON.stringify({ a: { candles: 2, flowers: 5 }, b: { flowers: 3 } }))
+    expect(loadOfferings(s)).toEqual({ a: { candles: 2 } })
   })
 
   it('ignores corrupt or hostile data', () => {
     expect(loadOfferings(fakeStore('not json'))).toEqual({})
     expect(loadOfferings(fakeStore('[1,2]'))).toEqual({})
     expect(
-      loadOfferings(fakeStore(JSON.stringify({ a: { candles: -4, flowers: 'x' }, b: { candles: 500, flowers: 1.9 } }))),
-    ).toEqual({ b: { candles: OFFERING_MAX, flowers: 1 } })
+      loadOfferings(fakeStore(JSON.stringify({ a: { candles: -4 }, b: { candles: 500 }, c: { candles: 1.9 } }))),
+    ).toEqual({ b: { candles: OFFERING_MAX }, c: { candles: 1 } })
   })
 
   it('works with no storage', () => {

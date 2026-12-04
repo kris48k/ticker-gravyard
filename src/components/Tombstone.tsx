@@ -12,7 +12,7 @@ interface TombstoneProps {
   reducedMotion?: boolean
   /** gravestone shape 0..5; defaults to one picked from the id */
   variant?: number
-  /** candles and flowers left on this stone */
+  /** candles lit on this stone */
   offerings?: Offering
 }
 
