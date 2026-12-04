@@ -4,6 +4,10 @@ import { CryptOverlay } from './CryptOverlay'
 import { Tombstone } from './Tombstone'
 import { WalkHint } from './WalkHint'
 import { AuthButton } from './AuthButton'
+import { SignInDialog } from './SignInDialog'
+import { useSession } from 'next-auth/react'
+import { useAuthProviders } from '../lib/useAuthProviders'
+import { candleReturnUrl, pendingCandle, withoutPendingCandle } from '../lib/pendingCandle'
 import { DEATHS } from '../data/deaths'
 import type { Death } from '../types'
 import { computeLayout, scrollTargetFor, stoneWidthFor, yearMarkers } from '../lib/cemeteryLayout'
@@ -21,6 +25,8 @@ interface CemeterySceneProps {
 // Oldest death on the left, newest on the right.
 const SORTED: Death[] = [...DEATHS].sort((a, b) => a.death.localeCompare(b.death))
 
+const KNOWN_IDS: ReadonlySet<string> = new Set(SORTED.map((d) => d.id))
+
 const NUDGE_KEY = 'ticker-graveyard-nudged'
 const NUDGE_DISTANCE = 140
 const NUDGE_MS = 1500
@@ -28,6 +34,32 @@ const NUDGE_MS = 1500
 export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) {
   const [open, setOpen] = useState<Death | null>(null)
   const { map: offerings, offer } = useOfferings()
+  const { status } = useSession()
+  const { providers, ready } = useAuthProviders()
+  // stone id whose candle is waiting for the visitor to sign in
+  const [signInFor, setSignInFor] = useState<string | null>(null)
+
+  // Light a candle only when signed in. With no social login set up at all,
+  // anyone can light one, so the demo still works.
+  const requestCandle = (id: string) => {
+    if (status === 'authenticated' || (ready && providers.length === 0)) offer(id, 'candles')
+    else setSignInFor(id)
+  }
+
+  // Back from GitHub/Google with ?light=<id>: light that candle and walk to
+  // its stone so the visitor sees it burning.
+  const handledReturn = useRef(false)
+  useEffect(() => {
+    if (status !== 'authenticated' || handledReturn.current) return
+    handledReturn.current = true
+    const id = pendingCandle(window.location.href, KNOWN_IDS)
+    if (!id) return
+    window.history.replaceState(null, '', withoutPendingCandle(window.location.href))
+    offer(id, 'candles')
+    document
+      .getElementById(`tombstone-${id}`)
+      ?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+  }, [status, offer])
   const viewportW = useViewportWidth()
   const layout = useMemo(() => computeLayout(SORTED.length, viewportW), [viewportW])
   const markers = useMemo(
@@ -284,7 +316,15 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
           death={open}
           onClose={() => setOpen(null)}
           offerings={offerings[open.id] ?? NO_OFFERINGS}
-          onOffer={(kind) => offer(open.id, kind)}
+          onOffer={() => requestCandle(open.id)}
+        />
+      )}
+
+      {signInFor && (
+        <SignInDialog
+          providers={providers}
+          redirectTo={candleReturnUrl(window.location.href, signInFor)}
+          onClose={() => setSignInFor(null)}
         />
       )}
     </>
