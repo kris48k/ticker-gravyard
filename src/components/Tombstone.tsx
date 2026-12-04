@@ -3,6 +3,7 @@ import { declinePct, ghostScale } from '../lib/chart'
 import { formatPrice } from '../lib/format'
 import { Ghost } from './Ghost'
 import { TombstoneArt } from './TombstoneArt'
+import type { Celebrate } from './TombstoneArt'
 import type { Offering } from '../lib/offerings'
 
 interface TombstoneProps {
@@ -14,6 +15,8 @@ interface TombstoneProps {
   variant?: number
   /** candles lit on this stone */
   offerings?: Offering
+  /** set when a candle was just lit here: plays the "+1" pop */
+  celebrate?: Celebrate
 }
 
 export function Tombstone({
@@ -23,6 +26,7 @@ export function Tombstone({
   reducedMotion = false,
   variant,
   offerings,
+  celebrate,
 }: TombstoneProps) {
   const { scale, opacity } = ghostScale(declinePct(death))
   const label = `${death.name} (${death.symbol}). Peaked at ${formatPrice(
@@ -43,7 +47,13 @@ export function Tombstone({
     >
       <svg className="tombstone" viewBox="0 -60 240 420" aria-hidden="true">
         <Ghost id={death.id} scale={scale} opacity={opacity} reducedMotion={reducedMotion} />
-        <TombstoneArt death={death} uid={`t-${death.id}`} variant={variant} offerings={offerings} />
+        <TombstoneArt
+          death={death}
+          uid={`t-${death.id}`}
+          variant={variant}
+          offerings={offerings}
+          celebrate={celebrate}
+        />
       </svg>
     </button>
   )

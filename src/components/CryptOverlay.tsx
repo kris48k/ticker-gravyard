@@ -9,11 +9,13 @@ interface CryptOverlayProps {
   onClose: () => void
   offerings: Offering
   onOffer: (kind: OfferingKind) => void
+  /** set right after a candle is lit here: plays the "+1" pop */
+  celebrateKey?: number
 }
 
 const CHART_BOX: Box = { x: 60, y: 40, w: 680, h: 240 }
 
-export function CryptOverlay({ death, onClose, offerings, onOffer }: CryptOverlayProps) {
+export function CryptOverlay({ death, onClose, offerings, onOffer, celebrateKey }: CryptOverlayProps) {
   const closeRef = useRef<HTMLButtonElement>(null)
   const prevFocus = useRef<HTMLElement | null>(null)
   const onCloseRef = useRef(onClose)
@@ -84,7 +86,18 @@ export function CryptOverlay({ death, onClose, offerings, onOffer }: CryptOverla
             aria-label={`Light a candle for ${death.name}. ${offerings.candles} lit so far.`}
           >
             <span aria-hidden="true">🕯️</span> Light a candle
-            <span className="offer-btn__count" aria-live="polite">{offerings.candles}</span>
+            <span
+              key={celebrateKey}
+              className={`offer-btn__count${celebrateKey ? ' offer-btn__count--pop' : ''}`}
+              aria-live="polite"
+            >
+              {offerings.candles}
+            </span>
+            {celebrateKey && (
+              <span key={`plus-${celebrateKey}`} className="offer-btn__plus" aria-hidden="true">
+                +1
+              </span>
+            )}
           </button>
         </div>
 

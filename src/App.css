@@ -938,6 +938,102 @@
   }
 }
 
+/* ---- "+1 candle" celebration ---- */
+
+/* the stone's counter swells and glows; --pop-delay waits for the walk */
+@keyframes counter-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.9); filter: drop-shadow(0 0 6px #ffb347); }
+  70% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+.counter-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: counter-pop 0.9s ease-out var(--pop-delay, 0s) both;
+}
+
+/* "+1" rises from the counter and fades */
+@keyframes plus-one-rise {
+  0% { opacity: 0; transform: translateY(12px) scale(0.5); }
+  18% { opacity: 1; transform: translateY(0) scale(1.4); }
+  60% { opacity: 1; transform: translateY(-22px) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-46px) scale(1); }
+}
+
+.plus-one {
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 4px rgba(255, 179, 71, 0.9));
+  animation: plus-one-rise 2s ease-out var(--pop-delay, 0s) both;
+}
+
+/* crypt button: the count bumps and a "+1" floats up */
+.offer-btn {
+  position: relative;
+}
+
+@keyframes count-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.7); background: #ffb347; color: #1a0e00; }
+  100% { transform: scale(1); }
+}
+
+.offer-btn__count--pop {
+  animation: count-bump 0.8s ease-out both;
+}
+
+.offer-btn__plus {
+  position: absolute;
+  right: 6px;
+  top: -6px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: #ffcf70;
+  text-shadow: 0 0 8px rgba(255, 179, 71, 0.9);
+  pointer-events: none;
+  animation: plus-one-rise 1.6s ease-out both;
+}
+
+/* toast at the top: "+1 candle for Terra (LUNA)" */
+@keyframes toast-in-out {
+  0% { opacity: 0; transform: translate(-50%, -16px); }
+  12% { opacity: 1; transform: translate(-50%, 0); }
+  85% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -16px); }
+}
+
+.candle-toast {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 179, 71, 0.6);
+  background: rgba(10, 8, 24, 0.92);
+  box-shadow: 0 0 28px rgba(255, 179, 71, 0.35);
+  color: var(--label-strong);
+  font-family: var(--serif);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: toast-in-out 3s ease-in-out var(--pop-delay, 0s) both;
+}
+
+.candle-toast strong {
+  color: #ffcf70;
+}
+
+.candle-toast__flame {
+  font-size: 1.3rem;
+  filter: drop-shadow(0 0 8px rgba(255, 179, 71, 0.8));
+}
+
 /* ---- Sign-in popup (before lighting a candle) ---- */
 
 .signin {

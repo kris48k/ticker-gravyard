@@ -28,6 +28,13 @@ const SORTED: Death[] = [...DEATHS].sort((a, b) => a.death.localeCompare(b.death
 const KNOWN_IDS: ReadonlySet<string> = new Set(SORTED.map((d) => d.id))
 
 const NUDGE_KEY = 'ticker-graveyard-nudged'
+interface JustLit {
+  id: string
+  key: number
+  /** seconds to wait before the pop plays */
+  delay: number
+}
+
 const NUDGE_DISTANCE = 140
 const NUDGE_MS = 1500
 
@@ -39,27 +46,52 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
   // stone id whose candle is waiting for the visitor to sign in
   const [signInFor, setSignInFor] = useState<string | null>(null)
 
+  // The candle that was just lit: drives the "+1" pop and the toast.
+  // `key` restarts the animation on every new candle.
+  const [justLit, setJustLit] = useState<JustLit | null>(null)
+  const litTimer = useRef(0)
+  useEffect(() => () => window.clearTimeout(litTimer.current), [])
+
+  const lightCandle = useCallback(
+    (id: string, delay = 0) => {
+      offer(id, 'candles')
+      setJustLit({ id, key: Date.now(), delay })
+      window.clearTimeout(litTimer.current)
+      litTimer.current = window.setTimeout(() => setJustLit(null), 3200 + delay * 1000)
+    },
+    [offer],
+  )
+
   // Light a candle only when signed in. With no social login set up at all,
   // anyone can light one, so the demo still works.
   const requestCandle = (id: string) => {
-    if (status === 'authenticated' || (ready && providers.length === 0)) offer(id, 'candles')
+    if (status === 'authenticated' || (ready && providers.length === 0)) lightCandle(id)
     else setSignInFor(id)
   }
 
   // Back from GitHub/Google with ?light=<id>: light that candle and walk to
-  // its stone so the visitor sees it burning.
+  // its stone; the "+1" waits for the walk to arrive.
   const handledReturn = useRef(false)
   useEffect(() => {
     if (status !== 'authenticated' || handledReturn.current) return
     handledReturn.current = true
     const id = pendingCandle(window.location.href, KNOWN_IDS)
     if (!id) return
-    window.history.replaceState(null, '', withoutPendingCandle(window.location.href))
-    offer(id, 'candles')
     document
       .getElementById(`tombstone-${id}`)
       ?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
-  }, [status, offer])
+    // light it once the walk to the stone has (mostly) arrived
+    const t = window.setTimeout(() => {
+      window.history.replaceState(null, '', withoutPendingCandle(window.location.href))
+      lightCandle(id)
+    }, 800)
+    return () => {
+      // effect torn down early (React dev mode runs effects twice): try again next run
+      window.clearTimeout(t)
+      handledReturn.current = false
+    }
+  }, [status, lightCandle])
+  const litDeath = justLit ? SORTED.find((d) => d.id === justLit.id) : undefined
   const viewportW = useViewportWidth()
   const layout = useMemo(() => computeLayout(SORTED.length, viewportW), [viewportW])
   const markers = useMemo(
@@ -242,6 +274,7 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
                     death={d}
                     variant={i % 6}
                     offerings={offerings[d.id]}
+                    celebrate={justLit?.id === d.id ? justLit : undefined}
                     reducedMotion={reduced}
                     onHover={onHover}
                     onOpen={setOpen}
@@ -317,7 +350,24 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
           onClose={() => setOpen(null)}
           offerings={offerings[open.id] ?? NO_OFFERINGS}
           onOffer={() => requestCandle(open.id)}
+          celebrateKey={justLit?.id === open.id ? justLit.key : undefined}
         />
+      )}
+
+      {justLit && litDeath && (
+        <div
+          key={justLit.key}
+          className="candle-toast"
+          role="status"
+          style={{ '--pop-delay': `${justLit.delay}s` } as CSSProperties}
+        >
+          <span className="candle-toast__flame" aria-hidden="true">
+            🕯️
+          </span>
+          <span>
+            <strong>+1 candle</strong> for {litDeath.name}
+          </span>
+        </div>
       )}
 
       {signInFor && (

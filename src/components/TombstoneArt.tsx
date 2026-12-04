@@ -3,6 +3,7 @@ import { pathFromPoints, scalePoints } from '../lib/chart'
 import { formatDate, wrapLines } from '../lib/format'
 import { STONE_SHAPES, variantFor } from '../lib/stoneShapes'
 import type { Offering } from '../lib/offerings'
+import type { CSSProperties } from 'react'
 
 // Shared artwork for the on-page tombstone and the exported PNG. Everything uses
 // literal colors and inline font attributes so it renders standalone.
@@ -46,12 +47,40 @@ function Candle({ x, glowId, delay }: { x: number; glowId: string; delay: number
   )
 }
 
-function OfferingCounter({ candles }: Offering) {
+/** A candle was just lit: `key` restarts the animation, `delay` is in seconds. */
+export interface Celebrate {
+  key: number
+  delay: number
+}
+
+function OfferingCounter({ candles, celebrate }: Offering & { celebrate?: Celebrate }) {
+  const style = celebrate ? ({ '--pop-delay': `${celebrate.delay}s` } as CSSProperties) : undefined
   return (
     <g transform={`translate(120 ${GROUND_Y - 6})`}>
-      <rect x="-18" y="-8" width="36" height="16" rx="8" fill="rgba(5,5,16,0.78)" stroke={STONE.band} strokeWidth="0.8" />
-      <path d="M-8,-4 Q-5,0 -8,3 Q-11,0 -8,-4 Z" fill="#ffb347" />
-      <text x="-1" y="3.3" fontFamily={FONT} fontSize="9" fill={STONE.text}>{candles}</text>
+      {/* inner group so the CSS pop doesn't replace the translate above */}
+      <g key={celebrate?.key} className={celebrate ? 'counter-pop' : undefined} style={style}>
+        <rect x="-18" y="-8" width="36" height="16" rx="8" fill="rgba(5,5,16,0.78)" stroke={celebrate ? '#ffb347' : STONE.band} strokeWidth={celebrate ? 1.4 : 0.8} />
+        <path d="M-8,-4 Q-5,0 -8,3 Q-11,0 -8,-4 Z" fill="#ffb347" />
+        <text x="-1" y="3.3" fontFamily={FONT} fontSize="9" fill={STONE.text}>{candles}</text>
+      </g>
+      {celebrate && (
+        <text
+          key={`plus-${celebrate.key}`}
+          className="plus-one"
+          style={style}
+          x="0"
+          y="-16"
+          textAnchor="middle"
+          fontFamily={FONT}
+          fontSize="18"
+          fontWeight="700"
+          fill="#ffcf70"
+          stroke="#2a1600"
+          strokeWidth="0.6"
+        >
+          +1
+        </text>
+      )}
     </g>
   )
 }
@@ -63,9 +92,11 @@ interface TombstoneArtProps {
   variant?: number
   /** candles lit on this stone */
   offerings?: Offering
+  /** set when a candle was just lit here: plays the "+1" pop */
+  celebrate?: Celebrate
 }
 
-export function TombstoneArt({ death, uid, variant, offerings }: TombstoneArtProps) {
+export function TombstoneArt({ death, uid, variant, offerings, celebrate }: TombstoneArtProps) {
   const shape = STONE_SHAPES[variant ?? variantFor(death.id)] ?? STONE_SHAPES[0]
   const coords = scalePoints(death.points, CHART_BOX)
   const chartPath = pathFromPoints(coords)
@@ -196,7 +227,7 @@ export function TombstoneArt({ death, uid, variant, offerings }: TombstoneArtPro
       {CANDLE_X.slice(0, candles).map((x, i) => (
         <Candle key={x} x={x} glowId={glowId} delay={i * 0.45} />
       ))}
-      {lit > 0 && <OfferingCounter candles={lit} />}
+      {lit > 0 && <OfferingCounter candles={lit} celebrate={celebrate} />}
     </g>
   )
 }
