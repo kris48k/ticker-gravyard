@@ -9,7 +9,7 @@ export interface Offering {
 
 export type OfferingsMap = Record<string, Offering>
 
-export const OFFERING_MAX = 99
+export const OFFERING_MAX = 1 // one candle per stone
 const KEY = 'ticker-graveyard-offerings'
 
 export const NO_OFFERINGS: Offering = { candles: 0 }

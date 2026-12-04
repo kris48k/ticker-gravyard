@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { BASE_PATH } from '../lib/basePath'
 import type { CSSProperties } from 'react'
 import { CryptOverlay } from './CryptOverlay'
 import { Tombstone } from './Tombstone'
@@ -54,17 +55,27 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
 
   const lightCandle = useCallback(
     (id: string, delay = 0) => {
+      if ((offerings[id]?.candles ?? 0) >= 1) return // one candle per stone
       offer(id, 'candles')
+      // Tell the server too (signed-in users only). A 409 "already lit" is fine.
+      if (status === 'authenticated') {
+        void fetch(`${BASE_PATH}/api/candles`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stoneId: id }),
+        }).catch(() => {})
+      }
       setJustLit({ id, key: Date.now(), delay })
       window.clearTimeout(litTimer.current)
       litTimer.current = window.setTimeout(() => setJustLit(null), 3200 + delay * 1000)
     },
-    [offer],
+    [offer, offerings, status],
   )
 
   // Light a candle only when signed in. With no social login set up at all,
   // anyone can light one, so the demo still works.
   const requestCandle = (id: string) => {
+    if ((offerings[id]?.candles ?? 0) >= 1) return
     if (status === 'authenticated' || (ready && providers.length === 0)) lightCandle(id)
     else setSignInFor(id)
   }

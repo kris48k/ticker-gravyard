@@ -82,10 +82,11 @@ export function CryptOverlay({ death, onClose, offerings, onOffer, celebrateKey 
           <button
             type="button"
             className="offer-btn offer-btn--candle"
+            disabled={offerings.candles >= 1}
             onClick={() => onOffer('candles')}
             aria-label={`Light a candle for ${death.name}. ${offerings.candles} lit so far.`}
           >
-            <span aria-hidden="true">🕯️</span> Light a candle
+            <span aria-hidden="true">🕯️</span> {offerings.candles >= 1 ? 'Candle lit' : 'Light a candle'}
             <span
               key={celebrateKey}
               className={`offer-btn__count${celebrateKey ? ' offer-btn__count--pop' : ''}`}

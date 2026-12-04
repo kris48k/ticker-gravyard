@@ -17,7 +17,7 @@ describe('addOffering', () => {
     const a = addOffering({}, 'luna', 'candles')
     const b = addOffering(a, 'luna', 'candles')
     expect(a).toEqual({ luna: { candles: 1 } })
-    expect(b).toEqual({ luna: { candles: 2 } })
+    expect(b).toEqual({ luna: { candles: 1 } })
   })
 
   it('caps at the maximum', () => {
@@ -29,13 +29,13 @@ describe('addOffering', () => {
 describe('load / save', () => {
   it('round-trips', () => {
     const s = fakeStore()
-    saveOfferings({ ftt: { candles: 3 } }, s)
-    expect(loadOfferings(s)).toEqual({ ftt: { candles: 3 } })
+    saveOfferings({ ftt: { candles: 1 } }, s)
+    expect(loadOfferings(s)).toEqual({ ftt: { candles: 1 } })
   })
 
   it('drops old flower counts from earlier saves', () => {
-    const s = fakeStore(JSON.stringify({ a: { candles: 2, flowers: 5 }, b: { flowers: 3 } }))
-    expect(loadOfferings(s)).toEqual({ a: { candles: 2 } })
+    const s = fakeStore(JSON.stringify({ a: { candles: 1, flowers: 5 }, b: { flowers: 3 } }))
+    expect(loadOfferings(s)).toEqual({ a: { candles: 1 } })
   })
 
   it('ignores corrupt or hostile data', () => {
