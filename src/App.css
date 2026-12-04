@@ -887,6 +887,57 @@
   text-align: center;
 }
 
+/* ---- Social sign-in (header) ---- */
+
+.auth {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.auth__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 239, 218, 0.5);
+}
+
+.auth__name {
+  font-family: var(--serif);
+  font-size: 0.9rem;
+  color: var(--label);
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 239, 218, 0.4);
+  background: rgba(10, 10, 30, 0.75);
+  color: var(--label-strong);
+  font-family: var(--serif);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-btn:hover {
+  background: rgba(40, 36, 82, 0.9);
+  box-shadow: 0 0 14px rgba(245, 239, 218, 0.25);
+}
+
+@media (max-width: 640px) {
+  .auth__name {
+    display: none;
+  }
+}
+
 /* ---- Sound toggle ---- */
 
 .sound-toggle {

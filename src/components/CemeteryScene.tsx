@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { CryptOverlay } from './CryptOverlay'
 import { Tombstone } from './Tombstone'
 import { WalkHint } from './WalkHint'
+import { AuthButton } from './AuthButton'
 import { DEATHS } from '../data/deaths'
 import type { Death } from '../types'
 import { computeLayout, scrollTargetFor, stoneWidthFor, yearMarkers } from '../lib/cemeteryLayout'
@@ -173,6 +174,7 @@ export function CemeteryScene({ reduced, onBury, onHover }: CemeterySceneProps) 
 
         <header className="cemetery__header">
           <h1 className="cemetery__title">The Ticker Graveyard</h1>
+          <AuthButton />
           {onBury && (
             <button type="button" className="bury-btn" onClick={onBury}>
               Bury your own trade
